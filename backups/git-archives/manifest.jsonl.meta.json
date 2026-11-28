@@ -1,10 +1,10 @@
 {
   "sourceFile": "manifest.jsonl",
-  "createdAt": "2026-11-27T13:00:14.542Z",
-  "sha256Raw": "8887c9062c300cc10a13dd7e070ef0cae290d008f7b3545cbd9487ee8ab54065",
-  "sha256Gzip": "ea25f02a756fe71bf72339205fa9e69ec63a3040aebbda7886f8e6d1ce91dda0",
+  "createdAt": "2026-11-28T13:00:15.079Z",
+  "sha256Raw": "16f70fc09d4351c2011f5d9fad878a28c522268347e96e2d38051105a16cbc51",
+  "sha256Gzip": "5788759911d0f244023e14b5f5bb732fca27de785303fcc19b84b08f6d6bfff4",
   "rawBytes": 304,
-  "gzipBytes": 200,
+  "gzipBytes": 198,
   "chunked": false,
   "parts": [
     "manifest.jsonl.gz"
