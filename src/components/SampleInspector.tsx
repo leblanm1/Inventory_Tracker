@@ -87,6 +87,11 @@ export default function SampleInspector({
               <p className="text-xs font-bold text-slate-800">{inspectedSample.chemicalName}</p>
             </div>
 
+            <div>
+              <label className="text-[9px] uppercase font-bold text-slate-400 tracking-wider">CU Container ID (Barcode)</label>
+              <p className="text-xs font-mono text-slate-700">{inspectedSample.cuContainerId || "—"}</p>
+            </div>
+
             {isPlasmidSeriesSample && (
               <div className="p-3 rounded-lg border border-rose-200 bg-rose-50 space-y-1">
                 <div className="text-[10px] uppercase tracking-wider font-extrabold text-rose-700">Plasmid Antibiotic Resistance</div>

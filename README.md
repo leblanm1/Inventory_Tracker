@@ -49,6 +49,7 @@ Runs as a local web app. No database to install — all data is stored in a JSON
 - Paste CSV data directly or upload a spreadsheet. The import auto-creates storage units, shelves, racks, drawers, and boxes from the data — no need to pre-create the storage hierarchy.
 - Maps standard lab inventory spreadsheet headers (chemical name, CAS #, lab, phase, room, location, plasmid name, organism, gene, vector, concentration, volume/mass, expiry date, catalog #, lot, and more).
 - Import summary reports how many samples, storage units, shelves, racks, drawers, and boxes were created.
+- The optional **CU Container ID** field stores the university barcode as text; CSV import accepts `CU Container ID` or `Container ID`, and CSV exports include it. Bulk import creates new records rather than linking existing samples.
 - Before each bulk import is applied, the server creates a full point-in-time backup (JSON + Excel). If that backup fails, the bulk import is aborted.
 - Template: [assets/import-templates/freezer-box-sample-import-template.csv](assets/import-templates/freezer-box-sample-import-template.csv)
 
@@ -60,6 +61,7 @@ Runs as a local web app. No database to install — all data is stored in a JSON
 
 - Generate QR codes for all active (non-archived) boxes. Opens a print-friendly label sheet in a new window.
 - Scanning a QR code with a phone or tablet opens the app and navigates directly to that box (`?boxId=` URL param) or sample (`?sampleId=` URL param).
+- The scan/entry tool can also find an active sample by its CU Container ID. This is navigation only, not a physical audit confirmation.
 - Requires popups to be allowed for the print window.
 
 ### Lab Safety

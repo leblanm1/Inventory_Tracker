@@ -312,6 +312,16 @@ export default function SampleFormModal({
     const requestedQty = Math.max(1, Math.floor(Number(formData.qty) || 1));
     const isGridBox = Boolean(finalBox && finalBox.rows && finalBox.cols);
     const sampleQty = Math.max(1, Math.floor(Number(formData.qty) || 1));
+    const cuContainerId = (formData.cuContainerId || "").trim();
+
+    if (cuContainerId && allSamples.some(s => s.id !== sample?.id && s.cuContainerId?.trim() === cuContainerId)) {
+      setValidationError("This CU Container ID is already assigned to another sample, including archived samples.");
+      return;
+    }
+    if (cuContainerId && isGridBox && requestedQty > 1) {
+      setValidationError("A CU Container ID identifies one container. Add grid samples individually to assign a different ID to each.");
+      return;
+    }
 
     const buildSampleBase = (qty: number = sampleQty): Sample => ({
       ...(formData as Sample),
@@ -323,6 +333,7 @@ export default function SampleFormModal({
       qty,
       chemicalName: formData.chemicalName.trim(),
       casNumber: formData.casNumber?.trim() || "",
+      cuContainerId,
       itemType: formData.itemType?.trim() || "",
       concentration: concentrationValue.trim()
         ? `${concentrationValue.trim()} ${concentrationUnit}`.trim()
@@ -429,7 +440,7 @@ export default function SampleFormModal({
 
   // Get advanced fields (excluding keys already editable in the basic panel)
   const basicFields: (keyof Sample)[] = [
-    "chemicalName", "casNumber", "catalogNum", "qty", "units", "itemType", "concentration", "volumeMass", "antibioticResistance", "notes", "row", "col", "expiresOn"
+    "chemicalName", "casNumber", "cuContainerId", "catalogNum", "qty", "units", "itemType", "concentration", "volumeMass", "antibioticResistance", "notes", "row", "col", "expiresOn"
   ];
   const advancedFields = ALL_CSV_HEADERS
     .map(h => HEADER_TO_FIELD_MAP[h.toLowerCase().replace(/[^a-z0-9]/g, "")] as keyof Sample)
@@ -517,6 +528,19 @@ export default function SampleFormModal({
                     value={formData.casNumber || ""}
                     onChange={e => handleFieldChange("casNumber", e.target.value)}
                     placeholder="e.g. 144-55-8"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-hidden bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
+                    CU Container ID (Barcode)
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.cuContainerId || ""}
+                    onChange={e => handleFieldChange("cuContainerId", e.target.value)}
+                    placeholder="CU barcode on this container"
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm outline-hidden bg-white"
                   />
                 </div>

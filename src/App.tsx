@@ -2008,7 +2008,7 @@ export default function App() {
     setSelectedBoxId(result.box.id);
   };
 
-  // Handle scan/manual entry: look up a box ID or sample ID and navigate to it
+  // Handle scan/manual entry: look up a box ID, sample ID, CU container ID, or CAS number
   const handleScanSubmit = () => {
     const query = scanInput.trim();
     if (!query) return;
@@ -2038,6 +2038,23 @@ export default function App() {
       return;
     }
 
+    const barcodeSamples = state.samples.filter(s => !s.isArchived && s.cuContainerId?.trim() === query);
+    if (barcodeSamples.length > 1) {
+      alert(`CU Container ID "${query}" is assigned to multiple active samples. Resolve the duplicate before scanning.`);
+      return;
+    }
+    if (barcodeSamples.length === 1) {
+      const barcodeSample = barcodeSamples[0];
+      setSelectedStorageId(barcodeSample.storageId);
+      setSelectedShelfId(barcodeSample.shelfId);
+      setSelectedRackId(barcodeSample.rackId || "");
+      setSelectedDrawerId(barcodeSample.drawerId || "");
+      setSelectedBoxId(barcodeSample.boxId);
+      setSelectedSampleId(barcodeSample.id);
+      setScanInput("");
+      return;
+    }
+
     // Try CAS number
     const casSample = state.samples.find(s => s.casNumber === query && !s.isArchived);
     if (casSample) {
@@ -2051,7 +2068,7 @@ export default function App() {
       return;
     }
 
-    alert(`No box or sample found for "${query}". Try a Box ID, Sample ID, or CAS number.`);
+    alert(`No box or sample found for "${query}". Try a Box ID, Sample ID, CU Container ID, or CAS number.`);
   };
 
   // Generate and print QR labels for all boxes
@@ -3824,7 +3841,7 @@ export default function App() {
                       setScanToolsOpen(false);
                     }
                   }}
-                  placeholder="Scan / enter Box ID, Sample ID, or CAS..."
+                  placeholder="Scan / enter Box ID, Sample ID, CU Container ID, or CAS..."
                   className="w-full bg-slate-100 border-none rounded-lg py-2 pl-8 pr-3 text-xs focus:ring-2 focus:ring-indigo-500/20 focus:bg-white transition-all text-slate-800 outline-hidden font-medium placeholder-slate-400"
                 />
               </div>
@@ -4826,6 +4843,7 @@ export default function App() {
               racks={state.racks}
               drawers={state.drawers}
               boxes={state.boxes}
+              allSamples={state.samples}
               onImportComplete={handleBulkImportComplete}
             />
           ) : showBulkRename ? (

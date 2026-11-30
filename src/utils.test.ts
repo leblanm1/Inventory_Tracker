@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseCSV, escapeCSVCell, convertSamplesToCSV, convertInventoryToCSV, syncSamplesToBoxLocation, ALL_CSV_HEADERS, HEADER_TO_FIELD_MAP } from "./utils.js";
+import { parseCSV, escapeCSVCell, convertSamplesToCSV, convertInventoryToCSV, syncSamplesToBoxLocation, findDuplicateCuContainerId, ALL_CSV_HEADERS, HEADER_TO_FIELD_MAP } from "./utils.js";
 import { Box, Drawer, Rack, Sample, Shelf, StorageUnit } from "./types.js";
 
 // ---------------------------------------------------------------------------
@@ -68,6 +68,15 @@ describe("escapeCSVCell", () => {
     expect(escapeCSVCell(undefined)).toBe("");
   });
 
+  describe("findDuplicateCuContainerId", () => {
+    it("detects existing and imported duplicates without treating blank IDs as duplicates", () => {
+      const sample = (cuContainerId: string): Sample => ({ cuContainerId } as Sample);
+      expect(findDuplicateCuContainerId([sample(" 001 ")], [sample("001")])).toBe("001");
+      expect(findDuplicateCuContainerId([], [sample("002"), sample(" 002 ")])).toBe("002");
+      expect(findDuplicateCuContainerId([sample("")], [sample(""), sample("003")])).toBeNull();
+    });
+  });
+
   it("returns plain values without quotes", () => {
     expect(escapeCSVCell("hello")).toBe("hello");
     expect(escapeCSVCell(42)).toBe("42");
@@ -116,6 +125,7 @@ describe("convertSamplesToCSV", () => {
       chemicalId: "CID-1",
       chemicalName: "Test Chemical",
       casNumber: "123-45-6",
+      cuContainerId: "001234",
       lab: "Lab A",
       qty: 5,
       units: "mL",
@@ -185,6 +195,10 @@ describe("convertSamplesToCSV", () => {
     const rows = parseCSV(csv);
     expect(rows.length).toBe(2); // header + 1 data row
     expect(rows[0].length).toBe(ALL_CSV_HEADERS.length);
+
+    expect(rows[1][ALL_CSV_HEADERS.indexOf("CU Container ID")]).toBe("001234");
+    expect(HEADER_TO_FIELD_MAP.cucontainerid).toBe("cuContainerId");
+    expect(HEADER_TO_FIELD_MAP.containerid).toBe("cuContainerId");
 
     // Verify GHS codes are semicolon-joined in the CSV
     const ghsHeaderIdx = ALL_CSV_HEADERS.indexOf("GHS Hazard Codes");

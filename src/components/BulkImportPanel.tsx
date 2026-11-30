@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Sample, StorageUnit, Shelf, Box, Rack, Drawer } from "../types.js";
-import { parseCSV, HEADER_TO_FIELD_MAP, getFieldLabel } from "../utils.js";
+import { parseCSV, HEADER_TO_FIELD_MAP, getFieldLabel, findDuplicateCuContainerId } from "../utils.js";
 import { Upload, FileSpreadsheet, Check, AlertCircle, Play, Sparkles } from "lucide-react";
 
 type ImportPlan = {
@@ -18,6 +18,7 @@ interface BulkImportPanelProps {
   racks: Rack[];
   drawers: Drawer[];
   boxes: Box[];
+  allSamples: Sample[];
   onImportComplete: (data: {
     samples: Sample[];
     newStorageUnits: StorageUnit[];
@@ -34,6 +35,7 @@ export default function BulkImportPanel({
   racks,
   drawers,
   boxes,
+  allSamples,
   onImportComplete
 }: BulkImportPanelProps) {
   const [inputText, setInputText] = useState("");
@@ -111,6 +113,13 @@ export default function BulkImportPanel({
     const plan = buildImportPlan();
 
     if (!plan) {
+      return;
+    }
+
+    const duplicateId = findDuplicateCuContainerId(allSamples, plan.samples);
+    if (duplicateId) {
+      setPendingPlan(null);
+      setStatusMsg({ type: "error", text: `CU Container ID "${duplicateId}" is already assigned or occurs more than once in this import. Resolve the duplicate before importing.` });
       return;
     }
 
@@ -469,6 +478,7 @@ export default function BulkImportPanel({
         units,
         chemicalName,
         casNumber,
+        cuContainerId: (sampleMeta.cuContainerId || "").trim(),
         itemType,
         notes: enrichedNotes || notes,
         // Include everything else
@@ -553,6 +563,13 @@ export default function BulkImportPanel({
   const handleConfirmCommit = async () => {
     if (!pendingPlan) {
       setStatusMsg({ type: "error", text: "No pending import plan found. Click 'Commit Import' first." });
+      return;
+    }
+
+    const duplicateId = findDuplicateCuContainerId(allSamples, pendingPlan.samples);
+    if (duplicateId) {
+      setPendingPlan(null);
+      setStatusMsg({ type: "error", text: `CU Container ID "${duplicateId}" is already assigned or occurs more than once in this import. Resolve the duplicate before importing.` });
       return;
     }
 

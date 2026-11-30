@@ -4,7 +4,7 @@ import { Box, Drawer, Rack, Sample, Shelf, StorageUnit } from "./types.js";
  * Standard CSV Headers requested by user
  */
 export const ALL_CSV_HEADERS = [
-  "ChemicalID", "ChemicalName", "CAS Number", "Lab", "Qty", "Units", "Phase", "Room",
+  "ChemicalID", "ChemicalName", "CAS Number", "CU Container ID", "Lab", "Qty", "Units", "Phase", "Room",
   "Location", "SubLocation", "Status", "Plasmid Name", "Primary Box", "Secondary Box", 
   "Primary Tube", "Secondary Tube", "Primary Date Deposited", "Secondary Date Deposited", 
   "Primary Deposited By", "Secondary Deposited By", "Primary Preparation/Concentration", 
@@ -33,6 +33,8 @@ export const HEADER_TO_FIELD_MAP: Record<string, keyof Sample> = {
   chemicalid: "chemicalId",
   chemicalname: "chemicalName",
   casnumber: "casNumber",
+  cucontainerid: "cuContainerId",
+  containerid: "cuContainerId",
   lab: "lab",
   qty: "qty",
   units: "units",
@@ -113,6 +115,17 @@ export const HEADER_TO_FIELD_MAP: Record<string, keyof Sample> = {
   minstocklevel: "minStockLevel",
   reorderqty: "reorderQty"
 };
+
+export function findDuplicateCuContainerId(existingSamples: Sample[], newSamples: Sample[]): string | null {
+  const ids = new Set(existingSamples.map(sample => sample.cuContainerId?.trim()).filter(Boolean));
+  for (const sample of newSamples) {
+    const id = sample.cuContainerId?.trim();
+    if (!id) continue;
+    if (ids.has(id)) return id;
+    ids.add(id);
+  }
+  return null;
+}
 
 /**
  * High quality RFC 4180 compliant CSV parser
@@ -235,6 +248,7 @@ function buildSampleCsvRow(sample: Sample, lookups?: InventoryCsvLookups): strin
     chemicalid: sample.chemicalId,
     chemicalname: sample.chemicalName,
     casnumber: sample.casNumber,
+    cucontainerid: sample.cuContainerId,
     lab: sample.lab,
     qty: sample.qty,
     units: sample.units,

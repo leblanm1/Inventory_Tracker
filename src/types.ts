@@ -75,6 +75,7 @@ export interface Sample {
   // Key visual/search fields
   chemicalName: string;
   casNumber: string;
+  cuContainerId?: string;
   itemType: string;
   notes: string;
 
