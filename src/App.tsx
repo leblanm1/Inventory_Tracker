@@ -4139,7 +4139,9 @@ export default function App() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                              <span className="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">{SEARCH_RESULT_KIND_LABELS[result.kind]}</span>
+                              <span className="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700">
+                                {result.kind === "sample" ? result.sample.itemType?.trim() || "Sample" : SEARCH_RESULT_KIND_LABELS[result.kind]}
+                              </span>
                               {addedAt ? <span>{new Date(addedAt).toLocaleDateString()}</span> : <span>Unknown date</span>}
                             </div>
                             <div className="mt-2 text-sm font-bold text-slate-900 truncate">{getSearchResultTitle(result)}</div>
