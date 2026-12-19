@@ -1,0 +1,12 @@
+{
+  "sourceFile": "inventory-2026-12-19.json",
+  "createdAt": "2026-12-19T13:00:17.081Z",
+  "sha256Raw": "d95f41f1a70b8dcb00a41286873e3022d6523c0bd8e5c2c534188f4f759aec4c",
+  "sha256Gzip": "af552acdf33eeff41a5c81a51d0e34593a1d718dd2894c9ac6262c0dc99f0a5e",
+  "rawBytes": 12909046,
+  "gzipBytes": 336110,
+  "chunked": false,
+  "parts": [
+    "inventory-2026-12-19.json.gz"
+  ]
+}

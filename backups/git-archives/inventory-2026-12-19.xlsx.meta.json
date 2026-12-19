@@ -1,0 +1,12 @@
+{
+  "sourceFile": "inventory-2026-12-19.xlsx",
+  "createdAt": "2026-12-19T13:00:17.136Z",
+  "sha256Raw": "bb442f4e15c90f4d4b29f4c4566d9378a057a91b06920c79331978b8ae7b21d5",
+  "sha256Gzip": "0b3bdbc09b90b91d390df5d786db2f7aa0d23dfbac5fc17381d27de5029613c2",
+  "rawBytes": 1641982,
+  "gzipBytes": 1181494,
+  "chunked": false,
+  "parts": [
+    "inventory-2026-12-19.xlsx.gz"
+  ]
+}
